@@ -6,7 +6,7 @@ paths:
 
 # Docs rules
 
-- `project.md`: long-term goals, research questions and stages.
+- `project.md`: long-term goals, research questions and steps.
 - `architecture.md`: the target design. Update a part's status when it changes.
 - `data.md`: current facts only, checked against the database. No plans or opinions.
 - `decisions.md`: major decisions only, with date, decision, reason and rejected alternatives. Append new entries; don't rewrite old ones.

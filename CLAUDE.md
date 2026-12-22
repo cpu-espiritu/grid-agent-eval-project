@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-LLM agent that answers plain-English questions about UK electricity grid data by writing SQL. The core of the project is measuring rigorously how often it's right and why it fails.
+A text-to-SQL agent over UK electricity grid data, being extended into a small, tested data warehouse with the agent on top. The core of the project is measuring rigorously how often the agent is right and why it fails.
 
 `data/raw/*.json` -> `ingest` -> `data/grid.duckdb` -> `agent` -> `eval/runs/<run_id>/`
 
@@ -20,7 +20,7 @@ Run from the repo root with `.venv` active.
 
 ## Docs (open only when needed)
 
-- `docs/project.md`: goals, research questions, stages, AWS rules
+- `docs/project.md`: goals, research questions, steps, AWS rules
 - `docs/architecture.md`: design and status of each part
 - `docs/data.md`: tables, ranges, gaps
 - `docs/experiments.md`: experiment plan and every reported number
@@ -29,7 +29,7 @@ Run from the repo root with `.venv` active.
 ## Always
 
 - Never edit test questions or expected answers to improve scores. Report every failure.
-- Keep to the current stage (see `docs/project.md`). New ideas go in the README Backlog.
+- Keep to the current step (see `docs/project.md`). New ideas go in the README Backlog.
 - Keep secrets in `.env`. Never hardcode API keys.
 - Flag anything that could cost money or run continuously before creating it.
 - Don't read these whole: `data/raw/` (query the DuckDB file instead), `notebooks/explore.ipynb` (1.4 MB, extract cell sources), `traces.jsonl` and `eval/gold_outputs.json` (filter by question id).

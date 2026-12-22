@@ -1,6 +1,6 @@
 # Architecture
 
-The target design, with a status for each part: **Built**, **In progress** or **Planned**. Stage details and "done when" criteria are in `project.md`.
+The target design, with a status for each part: **Built**, **In progress** or **Planned**. Step details and "done when" criteria are in `project.md`.
 
 ## Flow today
 
@@ -24,18 +24,27 @@ The target design, with a status for each part: **Built**, **In progress** or **
 3. SQL runs on a read-only connection. After an error or empty result the model can try again, up to 3 queries in total.
 4. The first query that returns rows ends the loop, and the model must then answer. This causes the "no final answer" failures in `experiments.md`.
 
+### Known gap: file access
+
+Agent SQL can currently read and write local files. The read-only connection protects the database, but not the rest of the disk: `read_text` and `COPY ... TO` both work. To be fixed in Step 1c.
+
 ### Run records
 
 Each run folder holds `meta.json` (settings, git SHA, hashes of code, prompt, data and questions), `traces.jsonl` (every attempt), `summary.json` (scores) and `failures.csv` (for tagging by hand). The agent only ever sees the question text.
 
-## Later stages
+## Next steps
 
-| Part | Stage | Status |
+| Part | Step | Status |
 | --- | --- | --- |
-| Incremental ingestion | 2 | Planned |
-| dbt models and tests, agent re-pointed at them | 2 | Planned |
-| pytest, Dockerfile, GitHub Actions (CI and daily ingestion) | 2 | Planned |
-| Next-day forecast with walk-forward validation | 3 | Planned |
-| Streamlit page | 3 | Planned |
-| S3 Parquet, Lambda + EventBridge, Athena + dbt-athena, least-privilege IAM | 4 | Planned |
-| Bedrock for the LLM | 4 | Planned (optional) |
+| v1 tag and pinned versions | 1a | Built |
+| GitHub Actions CI (`.github/workflows/ci.yml`): rebuild the database, run the gold check | 1b | In progress |
+| File access blocked for agent SQL, with a test | 1c | Planned |
+| Follow-up queries (E2) and UTC to UK time (E3) | 1d | Planned |
+| Full README | 1e | Planned |
+| Snapshots: Elexon BM unit list, 48-hour carbon forecast | 2 | Planned |
+| Elexon sources: generation by fuel, system prices, BM units | 3 | Planned |
+| dbt star schema: intensity, generation and price facts; date, settlement period, fuel and BM unit dimensions | 3 | Planned |
+| S3 storage, with DuckDB reading from it | 4 | Planned |
+| Lambda, EventBridge Scheduler and failure alert | 4 | Planned |
+| About 100 harder questions, a third held back | 5 | Planned |
+| MLflow tracking, and comparison of raw tables, star schema and documented star schema | 5 | Planned |
