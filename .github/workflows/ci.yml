@@ -1,0 +1,35 @@
+# rebuild the database from the committed raw JSON and check the gold answers still reproduce
+# no API key and no live API calls (only tests data and gold SQL)
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gold-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Get code
+      uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Rebuild database from raw JSON
+        run: python -m ingest.load
+
+      - name: Check gold answers
+        run: python -m eval.check_gold
