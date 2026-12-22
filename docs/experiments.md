@@ -1,6 +1,20 @@
+# Experiments
+
+## Plan
+
+| ID | Change | Why | Status |
+| --- | --- | --- | --- |
+| E1 | v1 baseline | Starting point | Done, 87/90 over 3 runs |
+| E2 | Allow follow-up queries after a successful one | "No final answer" failures (J03, D05) | Proposed |
+| E3 | Prompt v2 with timezone conversion guidance | Wrong-way `timezone()` call (D03) | Proposed |
+
+Each experiment changes one thing, states its hypothesis before running, and runs three times on all 30 questions.
+
+E2 and E3 are based on failures from the same 30 questions they will be scored on, so any improvement is likely optimistic. Say this next to every v2 number.
+
 # Results
 
-Every reported number and exactly how it was produced. Newest at the bottom.
+Every reported number and exactly how it was produced. Newest at the bottom. This section was `RESULTS.md` in the repo root until 2026-12-22.
 
 How runs are produced:
 
@@ -26,7 +40,7 @@ How runs are produced:
 | Mean SQL attempts            | 1.0                                                                    |
 | Tokens                       | 37,833 in / 6,708 out                                                  |
 
-Superseded because A06's question text was wrong (DECISIONS.md #9), so this run tested an old version of the test set (`questions_sha256` b6694449…).
+Superseded because A06's question text was wrong (decisions.md #9), so this run tested an old version of the test set (`questions_sha256` b6694449…).
 
 Failures:
 

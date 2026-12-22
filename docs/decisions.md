@@ -1,6 +1,6 @@
 # Decisions
 
-Running log of design choices, with newest at the bottom.
+Running log of design choices, with newest at the bottom. This file was `DECISIONS.md` in the repo root until 2026-12-22.
 
 ---
 

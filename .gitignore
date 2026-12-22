@@ -236,5 +236,4 @@ __marimo__/
 
 # Claude files
 CLAUDE.local.md
-CLAUDE.md
-/claude
+.claude/settings.local.json
