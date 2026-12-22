@@ -4,3 +4,4 @@ duckdb
 pyyaml
 openai
 python-dotenv
+matplotlib
