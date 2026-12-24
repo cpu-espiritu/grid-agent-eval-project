@@ -1,5 +1,6 @@
 # rebuild the database from the committed raw JSON and check the gold answers still reproduce
-# no API key and no live API calls (only tests data and gold SQL)
+# then run the tests, which check that agent SQL can't touch local files
+# no API key and no live API calls, so the agent's accuracy is not tested here
 
 name: CI
 
@@ -33,3 +34,6 @@ jobs:
 
       - name: Check gold answers
         run: python -m eval.check_gold
+
+      - name: Run tests
+        run: python -m pytest

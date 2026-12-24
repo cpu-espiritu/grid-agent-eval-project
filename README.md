@@ -24,3 +24,4 @@ Parked ideas:
 Known issues:
 
 - `agent/schema.py` will crash on tables without `period_start_utc`. Fix at the start of Step 3.
+- `ingest.load` exits successfully even when raw data is missing. It prints the gap but doesn't fail, so CI only notices if a gold answer changes.

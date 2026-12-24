@@ -24,9 +24,14 @@ The target design, with a status for each part: **Built**, **In progress** or **
 3. SQL runs on a read-only connection. After an error or empty result the model can try again, up to 3 queries in total.
 4. The first query that returns rows ends the loop, and the model must then answer. This causes the "no final answer" failures in `experiments.md`.
 
-### Known gap: file access
+### File access
 
-Agent SQL can currently read and write local files. The read-only connection protects the database, but not the rest of the disk: `read_text` and `COPY ... TO` both work. To be fixed in Step 1c.
+The read-only connection doesn't stop SQL from touching files, so agent SQL has two more limits:
+
+- `connect()` turns off DuckDB's file and network access and locks the settings. This stops a query reading other files, such as `.env`.
+- `run_sql()` accepts only a single `SELECT`. This is needed because DuckDB still lets `COPY` overwrite the open database file.
+
+A `SELECT` can still read the raw bytes of the database file itself, which holds only data the agent can already query. `tests/test_file_access.py` covers the attacks and runs in CI.
 
 ### Run records
 
@@ -37,8 +42,8 @@ Each run folder holds `meta.json` (settings, git SHA, hashes of code, prompt, da
 | Part | Step | Status |
 | --- | --- | --- |
 | v1 tag and pinned versions | 1a | Built |
-| GitHub Actions CI (`.github/workflows/ci.yml`): rebuild the database, run the gold check | 1b | Built |
-| File access blocked for agent SQL, with a test | 1c | Planned |
+| GitHub Actions CI (`.github/workflows/ci.yml`): rebuild the database, run the gold check and tests | 1b | Built |
+| File access blocked for agent SQL, with a test | 1c | Built |
 | Follow-up queries (E2) and UTC to UK time (E3) | 1d | Planned |
 | Full README | 1e | Planned |
 | Snapshots: Elexon BM unit list, 48-hour carbon forecast | 2 | Planned |

@@ -14,9 +14,10 @@ Run from the repo root with `.venv` active.
 - Rebuild DB, run gold SQL, save outputs: `python -m eval.run_gold`
 - Ask one question: `python -m agent.ask "..." --sql` (`--trace` for the full trace)
 - Full evaluation: `python -m eval.run_agent` (selected questions: `--only E05 D03`)
+- Run tests: `python -m pytest` (free, no API key)
 - Rescore a saved run: `python -m eval.score eval/runs/<run_id>`
 
-`agent.ask` and `eval.run_agent` call the OpenAI API and cost money. There are no pytest tests or linter yet.
+`agent.ask` and `eval.run_agent` call the OpenAI API and cost money. There is no linter yet.
 
 ## Docs (open only when needed)
 

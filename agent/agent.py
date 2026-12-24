@@ -17,6 +17,9 @@ def connect():
     # read-only so the model can't change the data; UTC so timestamptz output doesn't depend on the laptop
     con = duckdb.connect(str(config.DB_PATH), read_only=True)
     con.execute("SET TimeZone = 'UTC'")
+    # no file or network access for model-written SQL, locked last so the SQL can't turn it back on
+    con.execute("SET enable_external_access = false")
+    con.execute("SET lock_configuration = true")
     return con
 
 
@@ -31,6 +34,10 @@ def format_result(columns, rows):
 def run_sql(con, sql):
     # returns (columns, rows, error)
     try:
+        # single SELECT only: DuckDB still lets COPY overwrite the open database file, even when read-only
+        statements = con.extract_statements(sql)
+        if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
+            raise ValueError("only a single SELECT statement is allowed")
         cur = con.execute(sql)
         return [d[0] for d in cur.description], cur.fetchall(), None
     except Exception as e:
