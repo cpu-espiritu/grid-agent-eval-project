@@ -72,3 +72,10 @@ CI shows that the data and gold answers reproduce, not that the agent is accurat
 Reason for both: with the settings alone, `COPY` with `USE_TMP_FILE false` still overwrote the open database file, even on a read-only connection
 Rejected searching the SQL text for bad keywords, because it is easy to get around
 Tests use pytest and were committed before the fix, so CI was seen failing (9 failed, 4 passed) and then passing (13 passed)
+
+## 15
+
+2026-12-24: E2 and E3 get 10 runs per version, with a fresh v1 control, all run side by side from the same commit
+Reason: v1 failed only 3 of 90, so three runs can't separate a real improvement from luck. The October runs also used older agent code
+Rejected three runs per version, and comparing with the old 87/90 directly
+The rule for adopting a change was written in `experiments.md` before any runs

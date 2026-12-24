@@ -5,12 +5,33 @@
 | ID | Change | Why | Status |
 | --- | --- | --- | --- |
 | E1 | v1 baseline | Starting point | Done, 87/90 over 3 runs |
-| E2 | Allow follow-up queries after a successful one | "No final answer" failures (J03, D05) | Proposed |
-| E3 | Prompt v2 with timezone conversion guidance | Wrong-way `timezone()` call (D03) | Proposed |
+| E2 | Allow follow-up queries after a successful one | "No final answer" failures (J03, D05) | Planned, 10 runs |
+| E3 | Prompt v2 with timezone conversion guidance | Wrong-way `timezone()` call (D03) | Planned, 10 runs |
 
-Each experiment changes one thing, states its hypothesis before running, and runs three times on all 30 questions.
+Each experiment changes one thing, states its hypothesis before running, and runs on all 30 questions. E1 used three runs. E2 and E3 use ten (`decisions.md` entry 15).
 
 E2 and E3 are based on failures from the same 30 questions they will be scored on, so any improvement is likely optimistic. Say this next to every v2 number.
+
+### E2 and E3 plan (written 2026-12-24, before any runs)
+
+| Version | Loop | Prompt | Runs | Command |
+| --- | --- | --- | --- | --- |
+| Control | v1 | v1 | 10 | `python -m eval.run_agent` |
+| E2 | follow-up queries allowed | v1 | 10 | `python -m eval.run_agent --follow-up` |
+| E3 | v1 | v2 | 10 | `python -m eval.run_agent --prompt v2` |
+| Combined | follow-up queries allowed | v2 | 10, only if E2 and E3 are both adopted | `python -m eval.run_agent --prompt v2 --follow-up` |
+
+- **Why a new control:** the agent code changed in Step 1c, and the E1 runs are from October. All versions run side by side from the same commit.
+- **E2 change:** after a successful query the model may answer or send another query. The limit is still 3 queries in total.
+- **E2 hypothesis:** fewer "no final answer" failures than the control.
+- **E3 change:** prompt v2 is v1 plus one note on converting the stored timestamps to UK time.
+- **E3 hypothesis:** fewer answers using wrong-way timezone SQL than the control. Counted by a pattern in `eval/compare.py`, then checked by hand.
+- **Adopt a change if** its target failure happens less often than in the control, and the 95% interval for the accuracy difference is not entirely below zero. If the control never shows the target failure, the result is inconclusive and the change is not adopted.
+- **The combined version becomes v2 only if** the 95% interval for its accuracy difference from the control is not entirely below zero. Otherwise v1 stays the default.
+- **Intervals:** `eval/compare.py` resamples the 30 questions, not the 300 answers, because repeated answers to one question are not independent.
+- **API errors:** a run with one is kept, marked invalid and replaced by a complete new run. No run is dropped for wrong answers.
+- **What the wrong-way count looks like in E1:** 3 of 90 answers, all checked by hand. D03 in run 2007Z was scored wrong. D06 in runs 2005Z and 2007Z was scored correct, because the error stayed within the question's tolerance. So accuracy alone understates this failure. The pattern only sees the period columns used directly, so timezone SQL on renamed columns is also checked by hand.
+- **Smoke tests:** one `--only D03 J03` run per version checks that the code works. They are not scored, and the prompt wording does not change after them.
 
 # Results
 
