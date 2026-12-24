@@ -86,3 +86,13 @@ Patterns:
 
 - **no final answer** (2 here, probably 3 counting E05 in run 1): the model wants a follow-up query after a successful one. This is a limit of the v1 loop design, not wrong SQL. It's not one of the five planned tags.
 - **date handling** (1 here, plus D04 in run 1): the same wrong-way `timezone()` call on a naive UTC column both times.
+
+### File access block (Step 1c, not a scored run)
+
+Commit `7dfcf90` changes `agent/agent.py`: file access is off and only a single `SELECT` is allowed (`decisions.md` entry 14).
+The prompt is still v1. `agent_code_sha256` changes from 3b00b93c… to 1fd0b948…
+
+Check: reran all 88 SQL attempts saved in the three official v1 runs through the new `connect()` and `run_sql()`, comparing
+errors, row counts and the first five rows with the saved traces. 0 differences. This was a one-off script that isn't in the repo.
+
+The model was not called, so this is not a new accuracy score. 87/90 is still the v1 result, measured before this change.

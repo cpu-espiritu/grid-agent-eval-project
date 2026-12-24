@@ -65,3 +65,10 @@ Rejected a full `pip freeze`, because the local environment has packages this pr
 2026-12-22: CI runs on every push and pull request, rebuilds the database from the committed raw JSON and runs `eval.check_gold`
 Rejected fetching from the API in CI (would fail when the API does), `eval.run_gold` (same comparison, but rewrites `gold_outputs.json`) and running the agent (costs money, needs a key, varies between runs)
 CI shows that the data and gold answers reproduce, not that the agent is accurate
+
+## 14
+
+2026-12-24: agent SQL can no longer touch local files. `connect()` turns off file and network access and locks the settings, and `run_sql()` accepts only a single `SELECT`
+Reason for both: with the settings alone, `COPY` with `USE_TMP_FILE false` still overwrote the open database file, even on a read-only connection
+Rejected searching the SQL text for bad keywords, because it is easy to get around
+Tests use pytest and were committed before the fix, so CI was seen failing (9 failed, 4 passed) and then passing (13 passed)

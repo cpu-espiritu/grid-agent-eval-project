@@ -2,19 +2,19 @@
 
 ## Goal
 
-A small, tested data warehouse of UK electricity grid data, with a text-to-SQL agent on top that answers plain-English questions. The core of the project is still measuring rigorously how often the agent is right and why it fails.
+A small, tested data warehouse of UK electricity grid data, with a text-to-SQL agent on top that answers plain-English questions. The core of the project is still measuring how often the agent is right and why it fails.
 
 It started as an LLM agent over two tables. That version is the v1 baseline in `experiments.md`.
 
-## Research questions
+## Questions
 
 1. How often is the agent right, and how much does that vary between identical runs?
-2. Which failures dominate, and which come from the loop design rather than the SQL?
+2. Which failures dominate, and which come from the loop design?
 3. Does a star schema, with or without documentation, change accuracy compared with the raw tables?
 
 ## Steps
 
-Current: Step 1, next part is 1a.
+Current: Step 1, next part is 1d.
 
 ### Step 1: Publish and repair (current)
 
