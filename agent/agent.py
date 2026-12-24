@@ -1,5 +1,6 @@
 # the agent: question -> SQL -> execute -> answer, plain Python loop, no framework
 # the model may retry its SQL after an error or empty result, up to MAX_ATTEMPTS (3) queries
+# with follow_up on it may also send another query after a successful one, within the same limit
 # returns a full trace (every SQL attempt, errors, token usage) so failures can be tagged later
 
 import json
@@ -45,14 +46,16 @@ def run_sql(con, sql):
 
 
 class Agent:
-    def __init__(self, client=None, con=None):
+    def __init__(self, client=None, con=None, follow_up=config.FOLLOW_UP, prompt_version=PROMPT_VERSION):
         self.client = client or OpenAI()  # reads OPENAI_API_KEY
         self.con = con or connect()
-        self.system_prompt = build_system_prompt(describe_schema(self.con))
+        self.system_prompt = build_system_prompt(describe_schema(self.con), prompt_version)
+        self.follow_up = follow_up
         self.settings = {
             "model": config.MODEL,
             "temperature": config.TEMPERATURE,  # None = model default
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": prompt_version,
+            "follow_up": follow_up,
             "max_attempts": config.MAX_ATTEMPTS,
         }
 
@@ -89,19 +92,26 @@ class Agent:
                                  "rows_preview": None if error else json.loads(
                                      json.dumps(rows[:5], default=str))})
 
-                if error is None and rows:
-                    messages.append({"role": "user", "content":
-                                     f"Query result:\n{format_result(columns, rows)}\n\nNow give your final answer."})
+                has_rows = error is None and bool(rows)
+                result = f"Query result:\n{format_result(columns, rows)}" if has_rows else None
+
+                if has_rows and not self.follow_up:
+                    messages.append({"role": "user", "content": f"{result}\n\nNow give your final answer."})
                     reply = self._call(messages, usage)
                     break
                 if len(attempts) >= config.MAX_ATTEMPTS:
-                    problem = error or "the query returned no rows"
+                    problem = result or error or "the query returned no rows"
                     messages.append({"role": "user", "content":
                                      f"{problem}\n\nNo query attempts left. Give your final answer now."})
                     reply = self._call(messages, usage)
                     break
-                problem = f"Query failed: {error}" if error else "Query returned no rows."
-                messages.append({"role": "user", "content": f"{problem} Send a corrected query or your final answer."})
+                if has_rows:
+                    messages.append({"role": "user", "content":
+                                     f"{result}\n\nGive your final answer, or send another query if you need one."})
+                else:
+                    problem = f"Query failed: {error}" if error else "Query returned no rows."
+                    messages.append({"role": "user", "content":
+                                     f"{problem} Send a corrected query or your final answer."})
                 reply = self._call(messages, usage)
             status = "answered" if "answer" in reply else "no_answer"
         except Exception as e:  # API errors are recorded, not raised, so one bad call doesn't stop an eval run

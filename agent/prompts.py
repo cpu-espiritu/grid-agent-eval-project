@@ -2,9 +2,9 @@
 # freeze a version before running the eval; any change -> bump PROMPT_VERSION and report both versions,
 # never overwrite a version after seeing its results
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v1"  # default, eval.run_agent can choose another version
 
-SYSTEM_PROMPT = """You answer questions about the GB electricity grid data by writing DuckDB SQL.
+PROMPT_V1 = """You answer questions about the GB electricity grid data by writing DuckDB SQL.
 
 Data source: National Grid ESO Carbon Intensity API, half-hourly, national level.
 
@@ -36,5 +36,16 @@ Always reply with a single JSON object, no other text. Two kinds of reply:
 Only send SQL that reads data. Answer only from query results, never from general/external knowledge."""
 
 
-def build_system_prompt(schema):
-    return SYSTEM_PROMPT.format(schema=schema)
+# v2 = v1 plus one note on converting the stored timestamps to UK time (experiment E3)
+_V1_TIME_NOTE = "  (GMT in winter, BST in summer) unless they say otherwise. Answer in UK local time too.\n"
+_V2_TIME_NOTE = """- The period columns are TIMESTAMP values with no timezone attached. To convert one to UK local time use
+  timezone('Europe/London', timezone('UTC', period_start_utc)). A single timezone('Europe/London', period_start_utc)
+  converts in the wrong direction.
+"""
+PROMPT_V2 = PROMPT_V1.replace(_V1_TIME_NOTE, _V1_TIME_NOTE + _V2_TIME_NOTE)
+
+PROMPTS = {"v1": PROMPT_V1, "v2": PROMPT_V2}
+
+
+def build_system_prompt(schema, version=PROMPT_VERSION):
+    return PROMPTS[version].format(schema=schema)
