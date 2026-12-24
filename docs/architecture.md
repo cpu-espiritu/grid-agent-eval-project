@@ -37,7 +37,7 @@ Each run folder holds `meta.json` (settings, git SHA, hashes of code, prompt, da
 | Part | Step | Status |
 | --- | --- | --- |
 | v1 tag and pinned versions | 1a | Built |
-| GitHub Actions CI (`.github/workflows/ci.yml`): rebuild the database, run the gold check | 1b | In progress |
+| GitHub Actions CI (`.github/workflows/ci.yml`): rebuild the database, run the gold check | 1b | Built |
 | File access blocked for agent SQL, with a test | 1c | Planned |
 | Follow-up queries (E2) and UTC to UK time (E3) | 1d | Planned |
 | Full README | 1e | Planned |
